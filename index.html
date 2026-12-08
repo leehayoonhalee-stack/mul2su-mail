@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>물2수 자료 요청 메일 한 번에 보내기</title>
+<style>
+  :root { --bg:#f6f6f4; --card:#fff; --line:#e2e2de; --ink:#222; --sub:#6b6b66; --accent:#2f5d8a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system, "Apple SD Gothic Neo", sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:32px 20px 80px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  .lead { color:var(--sub); margin:0 0 24px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:20px; margin-bottom:16px; }
+  .me { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  label { display:block; font-size:14px; color:var(--sub); margin-bottom:4px; }
+  input[type=text], textarea { width:100%; font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  textarea { min-height:260px; font-size:15px; line-height:1.6; resize:vertical; }
+  .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  button { font:inherit; font-size:15px; padding:8px 14px; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  button.main { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button:disabled { opacity:.4; cursor:default; }
+  .mail h2 { font-size:19px; margin:0; }
+  .mail .head { display:flex; gap:12px; align-items:flex-start; margin-bottom:12px; }
+  .mail .head input[type=checkbox] { width:20px; height:20px; margin-top:4px; }
+  .note { font-size:14px; color:var(--sub); margin:2px 0 0; }
+  .warn { color:#9a4a1c; }
+  .field { margin-bottom:10px; }
+  .status { font-size:14px; color:var(--accent); }
+  .help { font-size:14px; color:var(--sub); margin-top:10px; }
+  @media (max-width:640px){ .me{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<main>
+  <h1>자료 요청 메일 한 번에 보내기</h1>
+  <p class="lead">내 정보를 한 번 적으면 모든 메일에 들어갑니다. 보낼 메일을 체크하고 "한 번에 열기"를 누르면 Gmail 작성 창이 메일마다 하나씩 열립니다. 각 창에서 내용을 확인하고 <b>보내기</b>만 누르면 됩니다.</p>
+
+  <div class="box">
+    <div class="me">
+      <div><label for="name">이름</label><input type="text" id="name" placeholder="보내는 사람 이름"></div>
+      <div><label for="phone">연락처</label><input type="text" id="phone" placeholder="010-0000-0000"></div>
+      <div><label for="email">내 이메일</label><input type="text" id="email" placeholder="보내는 Gmail 주소"></div>
+    </div>
+    <div class="bar" style="margin-top:16px">
+      <button class="main" id="openAll">체크한 메일 한 번에 열기</button>
+      <span class="status" id="status"></span>
+    </div>
+    <p class="help">처음 누르면 크롬 주소창 오른쪽에 "팝업 차단됨" 표시가 뜰 수 있어요. 눌러서 "항상 허용"을 고른 뒤 다시 누르면 전부 열립니다. Gmail 창이 안 열리거나 내용이 잘리면, 메일마다 있는 "본문 복사"로 붙여넣으세요.</p>
+  </div>
+
+  <div id="mails"></div>
+</main>
+
+<script>
+const SIGN = "{NAME} 드림\n연세대학교 미래캠퍼스 '물2수' 팀\n연락처: {PHONE} / 이메일: {EMAIL}";
+const CONTEST = "기후에너지환경부가 주관하는 「제13회 대학생 물환경 정책·기술 공모전」";
+
+const MAILS = [
+{
+  id:"road", title:"① 강서구청 도로과 (마을버스 AI 포트홀 사업)", checked:true,
+  to:"", toNote:"주소를 아직 몰라요. 02-2600-6540에 전화해 담당자 메일 주소를 받아 위 칸에 적어 주세요.",
+  subject:"[연세대 물2수] 마을버스 AI 포트홀 탐지 사업 운영 사례 자료 협조 요청드립니다",
+  body:`안녕하세요, 담당자님.
+${CONTEST} 본선에 참가하고 있는 연세대학교 미래캠퍼스 '물2수' 팀 {NAME}입니다.
+
+저희는 도로를 이미 달리고 있는 차량의 카메라 영상으로 도로변 빗물받이가 낙엽이나 쓰레기로 막혔는지 찾아내고, 집중호우 전에 막힌 곳부터 청소하도록 돕는 방안을 연구하고 있습니다. 새 장비를 설치하지 않고 기존 차량 카메라를 한 번 더 활용하는 방식입니다.
+
+자료를 찾던 중, 강서구가 서울 자치구 최초로 마을버스 7개 노선에 AI 영상탐지 카메라를 설치해 포트홀을 1시간 안에 탐지하고 평균 12시간 안에 보수하고 있다는 보도를 보았습니다. 저희 제안과 가장 가까운 국내 사례여서, 아래 자료를 부탁드리고자 연락드렸습니다.
+
+1. 사업 결과 보고서 또는 그 내용: 포트홀 탐지 건수, 보수 건수와 처리 과정
+2. 보고서에 첨부된 탐지 사진이나 영상 샘플 3~4건 (도로 가장자리가 보이는 장면이면 더 좋습니다)
+
+보고서가 대외비라 공유가 어려우시면, 공개 가능한 범위에서 탐지 건수와 처리 과정 위주로 정리해 주셔도 큰 도움이 됩니다.
+또 구청에서 사진·영상을 따로 보관하지 않으신다면, 운영업체가 어디인지 안내해 주시고, 저희가 업체에 자료를 요청할 수 있도록 협조 공문을 보내 주시는 것이 가능한지도 여쭙고 싶습니다.
+
+받은 자료는 비상업적인 공모전 연구와 발표에만 쓰고, 출처 표기와 보관·폐기 조건은 말씀해 주시는 대로 따르겠습니다. 본선 발표가 12월 22일이라, 가능하시면 12월 15일(월)까지 회신 주시면 감사하겠습니다. 어려우시면 어렵다고만 알려주셔도 큰 도움이 됩니다.
+
+혹시 담당 부서가 다르다면 담당 부서나 담당자분을 안내해 주시면 감사하겠습니다.
+
+${SIGN}`
+},
+{
+  id:"water", title:"② 강서구청 물관리과 하수관망팀 (빗물받이)", checked:true,
+  to:"sunrise7713@gangseo.seoul.kr", toNote:"",
+  subject:"[연세대 물2수] 빗물받이 청소 실적 자료 협조 요청드립니다 (11/18 문의 관련)",
+  body:`안녕하세요, 하수관망팀 담당자님.
+지난 11월 18일 빗물받이 자료 건으로 메일 드렸던, ${CONTEST} 본선 참가팀 연세대학교 미래캠퍼스 '물2수'의 {NAME}입니다.
+
+지난번에는 영상 자료를 여쭸는데, 구청에서 바로 제공하시기 어려운 부분이 있다는 것을 알게 되어 요청을 다시 정리해 드립니다.
+저희는 빗물받이가 막힌 곳을 미리 찾아 집중호우 전에 우선 청소하도록 돕는 방안을 연구하고 있어, 실제 청소가 어떻게 이루어지는지 알 수 있는 자료가 필요합니다.
+
+1. 빗물받이 청소(준설) 실적 보고서 또는 그 내용: 청소 개소 수, 시기, 수거량, 막힘·침수 관련 민원 건수 등
+2. 보고서에 첨부된 청소 전후 사진 3~4장
+
+보고서가 대외비라 공유가 어려우시면, 공개 가능한 범위에서 건수와 진행 과정 위주로 정리해 주셔도 큰 도움이 됩니다.
+청소를 위탁업체가 맡고 있어 구청에 사진이 따로 없다면, 저희가 업체에 문의할 수 있도록 업체를 안내해 주시거나 협조 공문이 가능한지도 여쭙고 싶습니다.
+
+자료는 비상업적인 공모전 연구와 발표에만 쓰고, 출처 표기와 보관·폐기 조건은 말씀해 주시는 대로 따르겠습니다. 본선 발표가 12월 22일이라, 가능하시면 12월 15일(월)까지 회신 주시면 감사하겠습니다. 어려우시면 어렵다고만 알려주셔도 큰 도움이 됩니다.
+
+${SIGN}`
+},
+{
+  id:"seoul", title:"③ 서울시 도로관리과 장솔빈 주무관", checked:true,
+  to:"sb0394@seoul.go.kr", toNote:"",
+  subject:"[연세대 물2수] 포트홀 자동탐지 사업 공개 가능 자료 문의드립니다 (11/23 회신 감사드립니다)",
+  body:`장솔빈 주무관님께
+
+안녕하세요. 지난 11월 23일 친절히 회신 주셔서 감사드립니다. ${CONTEST} 본선 참가팀 연세대학교 미래캠퍼스 '물2수'의 {NAME}입니다.
+
+말씀해 주신 대로 강서구 마을버스 사업은 강서구청 도로과에 따로 문의드리고 있습니다. 이와 별도로, 서울시에서 추진하신 '영상기반 포트홀 자동탐지' 사업에 대해 공개 가능한 범위에서 아래 자료를 받을 수 있을지 여쭙고자 연락드렸습니다.
+
+1. 사업 결과 보고서 또는 그 내용: 탐지 건수, 보수 건수와 처리 과정
+2. 보고서에 첨부된 탐지 사진 3~4건 (도로 가장자리가 보이는 장면이면 더 좋습니다)
+
+보고서 공유가 어려우시면, 공개 가능한 수치와 처리 과정만 정리해 주셔도 큰 도움이 됩니다.
+시에서 사진을 따로 보관하지 않으신다면, 저희가 수행업체에 자료를 요청해도 되는지, 그때 시의 협조 공문이나 동의가 필요한지도 안내해 주시면 감사하겠습니다.
+
+자료는 비상업적인 공모전 연구와 발표에만 쓰고, 출처 표기와 보관·폐기 조건은 말씀해 주시는 대로 따르겠습니다. 본선 발표가 12월 22일이라, 가능하시면 12월 15일(월)까지 회신 주시면 감사하겠습니다. 어려우시면 어렵다고만 알려주셔도 큰 도움이 됩니다.
+
+${SIGN}`
+},
+{
+  id:"clean", title:"④ 강서구청 자원순환과 공창용 주무관 (노면청소)", checked:true,
+  to:"rhdckddyd88@gangseo.seoul.kr", toNote:"",
+  subject:"[연세대 물2수] 노면청소 실적 자료 요청 다시 정리해 드립니다",
+  body:`공창용 주무관님께
+
+안녕하세요. 지난 11월 25일과 12월 1일에 노면청소차 자료 건으로 연락드렸던 연세대학교 미래캠퍼스 '물2수' 팀 {NAME}입니다. 바쁘신 가운데 여러 번 연락드려 죄송합니다.
+
+지난번 요청이 너무 넓었던 것 같아, 주무관님 업무 범위에 맞게 다시 정리해 드립니다.
+
+1. 노면청소 실적 보고서 또는 그 내용: 청소 구간, 횟수, 수거량 등
+2. 보고서에 첨부된 작업 사진 3~4장
+3. 노면청소차에 블랙박스 등 카메라가 달려 있는지 여부 (영상 제공이 아니라, 달려 있는지만 여쭙습니다)
+
+보고서 공유가 어려우시면, 공개 가능한 범위에서 정리해 주셔도 큰 도움이 됩니다.
+자료는 비상업적인 공모전 연구와 발표에만 쓰겠습니다. 가능하시면 12월 15일(월)까지 회신 주시면 감사하겠고, 어려우시면 어렵다고만 알려주셔도 정말 감사하겠습니다.
+
+${SIGN}`
+},
+{
+  id:"daree", title:"⑤ 다리소프트 (①·③ 회신을 받은 뒤 보내기)", checked:false,
+  to:"riaas@dareesoft.com", toNote:"기관 협조를 먼저 받고 보내는 게 좋아서 처음엔 체크를 빼 뒀어요. 협조를 받았다면 본문 2번 아래에 그 내용을 한 줄 넣어 주세요.",
+  subject:"[연세대 물2수] 포트홀 탐지 사례 이미지 소량 협조 요청드립니다 (11/25 문의 관련)",
+  body:`다리소프트 담당자님께
+
+안녕하세요. 지난 11월 25일 메일 드렸던, ${CONTEST} 본선 참가팀 연세대학교 미래캠퍼스 '물2수'의 {NAME}입니다.
+
+저희는 도로를 달리는 차량 카메라 영상으로 도로변 빗물받이 막힘을 찾아, 집중호우 전에 막힌 곳부터 청소하도록 돕는 방안을 연구하고 있습니다. 귀사의 서울시 포트홀 자동탐지 사업은 저희 제안과 가장 가까운 사례여서, 발표에서 선행사례로 소개하고 싶습니다.
+
+귀사가 자료를 제공하실 의무가 없다는 점은 잘 알고 있어, 부담 없는 범위에서 아래를 부탁드립니다.
+
+1. 이미 공개하신 탐지 사례 이미지나 홍보 자료 중 도로 가장자리가 보이는 것 3~4장
+2. 이미지를 받으려면 발주기관(서울시·구청)의 승인이 필요한지, 필요하다면 어떤 절차인지
+
+받은 자료는 비상업적인 공모전 연구와 발표에만 쓰고, 발표 때 귀사 사례임을 출처로 밝히겠습니다. 저희 분석 결과도 원하시면 공유드리겠습니다. 가능하시면 12월 15일(월)까지 회신 주시면 감사하겠고, 어려우시면 어렵다고만 알려주셔도 큰 도움이 됩니다.
+
+${SIGN}`
+}
+];
+
+const $ = id => document.getElementById(id);
+const KEY = "mul2su-mail-v1";
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+["name","phone","email"].forEach(k => { if (saved[k]) $(k).value = saved[k]; });
+
+function me() {
+  return { NAME: $("name").value.trim() || "○○○", PHONE: $("phone").value.trim() || "010-○○○○-○○○○", EMAIL: $("email").value.trim() || "○○○" };
+}
+function fill(t) { const m = me(); return t.replace(/\{(NAME|PHONE|EMAIL)\}/g, (_, k) => m[k]); }
+
+const wrap = $("mails");
+MAILS.forEach(m => {
+  const el = document.createElement("div");
+  el.className = "box mail";
+  el.innerHTML = `
+    <div class="head">
+      <input type="checkbox" id="c-${m.id}" ${m.checked ? "checked" : ""}>
+      <div><h2><label for="c-${m.id}" style="color:inherit;font-size:inherit;margin:0">${m.title}</label></h2>
+      ${m.toNote ? `<p class="note warn">${m.toNote}</p>` : ""}</div>
+    </div>
+    <div class="field"><label>받는 사람</label><input type="text" id="to-${m.id}" value="${m.to}" placeholder="받는 사람 메일 주소"></div>
+    <div class="field"><label>제목</label><input type="text" id="sub-${m.id}"></div>
+    <div class="field"><label>본문 (여기서 고쳐도 됩니다)</label><textarea id="body-${m.id}"></textarea></div>
+    <div class="bar">
+      <button data-open="${m.id}">Gmail에서 열기</button>
+      <button data-copy="${m.id}">본문 복사</button>
+      <span class="status" id="st-${m.id}"></span>
+    </div>`;
+  wrap.appendChild(el);
+  $("sub-"+m.id).value = m.subject;
+  $("body-"+m.id).value = fill(m.body);
+  $("body-"+m.id).addEventListener("input", () => { m.edited = true; });
+});
+
+function refreshBodies() {
+  MAILS.forEach(m => { if (!m.edited) $("body-"+m.id).value = fill(m.body); });
+  try { localStorage.setItem(KEY, JSON.stringify({ name:$("name").value, phone:$("phone").value, email:$("email").value })); } catch (e) {}
+}
+["name","phone","email"].forEach(k => $(k).addEventListener("input", refreshBodies));
+
+function gmailUrl(id) {
+  const p = new URLSearchParams({ view:"cm", fs:"1", to:$("to-"+id).value.trim(), su:$("sub-"+id).value, body:$("body-"+id).value });
+  return "https://mail.google.com/mail/?" + p.toString();
+}
+function openOne(id) {
+  if (!$("to-"+id).value.trim()) { $("st-"+id).textContent = "받는 사람 주소를 먼저 적어 주세요."; return false; }
+  const w = window.open(gmailUrl(id), "_blank");
+  $("st-"+id).textContent = w ? "Gmail 작성 창을 열었어요." : "팝업이 막혔어요. 주소창 오른쪽에서 허용해 주세요.";
+  return !!w;
+}
+document.addEventListener("click", e => {
+  const o = e.target.dataset.open, c = e.target.dataset.copy;
+  if (o) openOne(o);
+  if (c) navigator.clipboard.writeText($("body-"+c).value).then(() => $("st-"+c).textContent = "본문을 복사했어요.");
+});
+$("openAll").addEventListener("click", () => {
+  const picked = MAILS.filter(m => $("c-"+m.id).checked);
+  const missing = picked.filter(m => !$("to-"+m.id).value.trim());
+  const ready = picked.filter(m => $("to-"+m.id).value.trim());
+  let opened = 0;
+  ready.forEach(m => { if (openOne(m.id)) opened++; });
+  missing.forEach(m => $("st-"+m.id).textContent = "받는 사람 주소가 없어 열지 않았어요.");
+  $("status").textContent = `${opened}통 열었어요` + (missing.length ? ` · 주소 없는 메일 ${missing.length}통은 건너뜀` : "") + (opened < ready.length ? " · 일부는 팝업 차단으로 못 열었어요" : "");
+});
+</script>
+</body>
+</html>
